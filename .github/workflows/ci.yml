@@ -1,6 +1,6 @@
 name: CI
 
-# Проверки для pull request (в том числе от Dependabot). Ничего не
+# Проверки для pull request. Ничего не
 # публикует: деплой — только deploy-pages.yml после пуша в main.
 on:
   pull_request:
