@@ -32,8 +32,5 @@ supabase/.branches/
 Thumbs.db
 .idea/
 
-# План обновления «Аккаунты и сообщество» — только локально, не в git
-docs/frnkness-accounts-update.md
-
 # Файлы из чата с ассистентом — не в git
 Claude outputs/

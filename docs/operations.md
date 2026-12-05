@@ -311,8 +311,6 @@ Supabase → Edge Functions → Secrets, либо `npx supabase@latest secrets s
 - **Settings → Pages:** источник публикации: «GitHub Actions» (деплой делает workflow).
 - **Settings → Secrets and variables → Actions:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 - **Токен для админки** (`frnkness-admin`): см. [Обновление токена GitHub](#обновление-токена-github).
-- **Dependabot** (`.github/dependabot.yml`): раз в неделю присылает pull request с обновлениями. Их проверяет `CI`;
-  сайт они не трогают, пока ты их не смержишь. Мерж только при зелёном CI.
 - **Правило для всех PR:** красный CI не мержим, сначала чиним.
 
 ## Обновление токена GitHub
