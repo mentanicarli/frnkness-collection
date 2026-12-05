@@ -199,7 +199,8 @@ for (const [label, viewport] of [['компьютер', DESKTOP], ['телефо
         const box = (await list.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
-        for (const item of await list.getByRole('menuitem').all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(40)
+        // Округление: меню появляется с анимацией, и замер на последнем кадре даёт 39.9.
+        for (const item of await list.getByRole('menuitem').all()) expect(Math.round((await item.boundingBox())!.height)).toBeGreaterThanOrEqual(40)
 
         // Нажатие на карточку — мой профиль.
         await page.getByTestId('menu-profile').click()

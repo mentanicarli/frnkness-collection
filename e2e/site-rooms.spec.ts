@@ -169,6 +169,7 @@ test('комната: хозяин ушёл — через 15 секунд па�
 
     // Хозяин закрыл вкладку.
     await host.context().close()
+    realtime.dropUser(PLAIN_USER.id)
     // Через несколько секунд ещё играем (обрыв может быть коротким)…
     await guest.waitForTimeout(6000)
     expect(await paused(guest)).toBe(false)

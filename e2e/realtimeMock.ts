@@ -39,16 +39,26 @@ export class FakeRealtime {
             const conn: Conn = { ws, userId: null, joins: new Map() }
             this.conns.add(conn)
             ws.onMessage((message) => void this.onMessage(conn, message, social))
-            ws.onClose(() => {
-                for (const join of [...conn.joins.values()]) this.leave(conn, join)
-                this.conns.delete(conn)
-            })
+            ws.onClose(() => this.forget(conn))
         })
     }
 
-    /** Разорвать все соединения пользователя (обрыв сети). */
+    /**
+     * Разорвать все соединения пользователя (обрыв сети, закрытая вкладка).
+     * Остальные получают выход из Presence — как от настоящего сервера. Нужно и после
+     * context.close(): Playwright в этом случае не сообщает о закрытии сокета.
+     */
     dropUser(userId: string): void {
-        for (const c of [...this.conns]) if (c.userId === userId) c.ws.close()
+        for (const c of [...this.conns]) {
+            if (c.userId !== userId) continue
+            this.forget(c)
+            void c.ws.close().catch(() => {})
+        }
+    }
+
+    private forget(conn: Conn): void {
+        this.conns.delete(conn)
+        for (const join of [...conn.joins.values()]) this.leave(conn, join)
     }
 
     private reply(conn: Conn, joinRef: string | null, ref: string | null, topic: string, payload: unknown, event = 'phx_reply') {
