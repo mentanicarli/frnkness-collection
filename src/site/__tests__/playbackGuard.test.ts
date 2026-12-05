@@ -4,7 +4,7 @@ import { player } from '../player/state'
 import { RETRY_DELAYS_MS, START_TIMEOUT_MS, STALL_TIMEOUT_MS, classifyPlayError, createPlaybackGuard, describeMediaError } from '../player/playbackGuard'
 
 let audio: HTMLAudioElement
-let report: ReturnType<typeof vi.fn>
+let report: ReturnType<typeof vi.fn<(message: string) => void>>
 let guard: ReturnType<typeof createPlaybackGuard>
 let online = true
 
@@ -16,7 +16,7 @@ function setup(play: () => Promise<void>) {
     audio.load = vi.fn()
     audio.src = 'https://example.test/audio/a.mp3'
     audio.pause = vi.fn()
-    report = vi.fn()
+    report = vi.fn<(message: string) => void>()
     online = true
     guard = createPlaybackGuard({ audio, getTrackKey: () => 'rel-0', report, online: () => online })
 }

@@ -19,7 +19,8 @@
     /* Linting */
     /* Vue and Vite Types */
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ],
     "strict": true,
     "ignoreDeprecations": "6.0",
