@@ -24,7 +24,7 @@ Storage, Realtime, Edge Functions на Deno), Vitest, Playwright, PGlite (SQL-т
 
 ## Запуск
 
-Нужен Node.js 18+.
+Нужен Node.js 24 (та же версия, что в CI).
 
 ```bash
 npm install
