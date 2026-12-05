@@ -25,7 +25,7 @@
 |---|---|
 | Сайт и админка | GitHub Pages, публикуются из `main` через `.github/workflows/deploy-pages.yml` |
 | Проверки pull request | `.github/workflows/ci.yml` (typecheck, юнит-тесты, `check:content`, сборка) |
-| Будильник Supabase | `.github/workflows/keepalive.yml`: раз в 3 дня один лёгкий запрос, иначе бесплатный проект засыпает |
+| Будильник Supabase | `.github/workflows/keepalive.yml`: 4 раза в сутки по три лёгких запроса, чтобы бесплатный проект реже уходил в паузу. Если пауза всё же случилась: панель Supabase → «Resume project». GitHub отключает расписание после 60 дней без активности в репозитории: включить заново в Actions → Supabase keepalive |
 | База | Supabase, проект `momcakikuivtvxkmgjhx`; схема только в `supabase/migrations/` |
 | Edge Functions | `supabase/functions/`: `admin-content`, `admin-users`, `account`, `register`, `recovery-request`; общий код в `_shared/` |
 | Правки контента из админки | коммиты прямо в `main` через `admin-content` (токен GitHub в секретах функции) |

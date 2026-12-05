@@ -1,11 +1,13 @@
 name: Supabase keepalive
 
-# «Будильник»: бесплатный проект Supabase засыпает без обращений. Раз в три
-# дня — один лёгкий запрос к базе (функция keepalive(), только чтение).
+# «Будильник»: бесплатный проект Supabase ставят на паузу, если за неделю в
+# базе мало запросов. Четыре раза в сутки — три лёгких запроса к базе (функция
+# keepalive(), только чтение). Гарантии от паузы это не даёт.
 # Сайт не собирает и не публикует. Ошибка — красный запуск в Actions.
+# GitHub отключает расписание после 60 дней без активности в репозитории.
 on:
   schedule:
-    - cron: "17 6 */3 * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -13,7 +15,7 @@ permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Ping Supabase
         env:
@@ -24,9 +26,12 @@ jobs:
             echo "Нет секретов VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY" >&2
             exit 1
           fi
-          curl --fail-with-body --silent --show-error --max-time 60 --retry 3 --retry-delay 20 --retry-all-errors \
-            -X POST "${SUPABASE_URL%/}/rest/v1/rpc/keepalive" \
-            -H "apikey: $SUPABASE_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{}'
-          echo
+          for i in 1 2 3; do
+            curl --fail-with-body --silent --show-error --max-time 60 --retry 3 --retry-delay 20 --retry-all-errors \
+              -X POST "${SUPABASE_URL%/}/rest/v1/rpc/keepalive" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Content-Type: application/json" \
+              -d '{}'
+            echo
+            if [ "$i" -lt 3 ]; then sleep 20; fi
+          done
