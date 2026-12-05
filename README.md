@@ -110,6 +110,7 @@ audio/ images/ lyrics/ lyrics-books/   контент
 
 - Пуш в `main` публикует сайт через GitHub Actions (`.github/workflows/deploy-pages.yml`). Правки из админки это те же пуши в `main`.
 - Проверки pull request: `.github/workflows/ci.yml`. PR с красным CI не мержится.
+- Браузерные тесты: `.github/workflows/e2e.yml` — после пуша с кодом и в pull request; деплой не задерживают.
 - Выпуск изменений базы и функций, проверка прав, аварийные действия, секреты, ручные настройки панелей,
   токен GitHub и лимиты: [docs/operations.md](docs/operations.md).
 
