@@ -370,5 +370,80 @@
                 "id": "byebye/byebye"
             }
         ]
+    },
+    "9x4": {
+        "type": "album",
+        "title": "9X4",
+        "year": "2026",
+        "releaseDate": "6 декабря 2026",
+        "cover": "images/album5-cover.jpg",
+        "audioPath": "audio/album5/",
+        "lyricsPath": "lyrics/album5/",
+        "lyricsBookPath": "lyrics-books/9x4.pdf",
+        "tracks": [
+            {
+                "num": 1,
+                "title": "FA2FA",
+                "file": "fa2fa.mp3",
+                "lyricsFile": "01-fa2fa.txt",
+                "id": "9x4/fa2fa"
+            },
+            {
+                "num": 2,
+                "title": "NE WORKAL",
+                "file": "ne-workal.mp3",
+                "lyricsFile": "02-ne-workal.txt",
+                "id": "9x4/ne-workal"
+            },
+            {
+                "num": 3,
+                "title": "WALKER",
+                "file": "walker.mp3",
+                "lyricsFile": "03-walker.txt",
+                "id": "9x4/walker"
+            },
+            {
+                "num": 4,
+                "title": "ОТОРВУ УРНУ",
+                "file": "otorvu-urnu.mp3",
+                "lyricsFile": "04-otorvu-urnu.txt",
+                "id": "9x4/otorvu-urnu"
+            },
+            {
+                "num": 5,
+                "title": "PHONE BOY",
+                "file": "phone-boy.mp3",
+                "lyricsFile": "05-phone-boy.txt",
+                "id": "9x4/phone-boy"
+            },
+            {
+                "num": 6,
+                "title": "КУТИТЬ",
+                "file": "kutit.mp3",
+                "lyricsFile": "06-kutit.txt",
+                "id": "9x4/kutit"
+            },
+            {
+                "num": 7,
+                "title": "БЕЗ СУЕТЫ",
+                "file": "bez-suety.mp3",
+                "lyricsFile": "07-bez-suety.txt",
+                "id": "9x4/bez-suety"
+            },
+            {
+                "num": 8,
+                "title": "С3КС НА КУХОННОМ СТОЛЕ",
+                "file": "s3ks-na-kuhonnom-stole.mp3",
+                "lyricsFile": "08-s3ks-na-kuhonnom-stole.txt",
+                "id": "9x4/s3ks-na-kuhonnom-stole"
+            },
+            {
+                "num": 9,
+                "title": "FASTIME",
+                "file": "fastime.mp3",
+                "lyricsFile": "09-fastime.txt",
+                "id": "9x4/fastime"
+            }
+        ]
     }
 }
