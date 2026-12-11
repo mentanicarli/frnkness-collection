@@ -82,7 +82,7 @@ PDF с текстами — `lyrics-books/<releaseId>.pdf` (при замене 
 
 `npm run typecheck`, `npm run test:run`, `npm run check:content`, `npm run build`
 (сборка заодно проверяет, что код админки не попал в бандл сайта и в precache
-service worker). Для админки и сайта — `npm run test:e2e` (Supabase и GitHub замоканы).
+service worker). Для админки и сайта — `npm run test:e2e` (Supabase и GitHub замоканы). На GitHub браузерные тесты не запускаются: они не помещаются на бесплатный сервер (раннер падает), поэтому гонять их нужно только локально, когда менялся код сайта или админки.
 
 Если менялись миграции или права: новая таблица для сайта, новая функция для
 анонима или внутренний помощник — обновить списки в `supabase/audit/check_all.sql`
