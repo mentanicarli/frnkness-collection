@@ -230,7 +230,8 @@ const sounding = computed(() => {
   const into = serverNow.value - v.play_start - STEP_OFFSETS_MS[step.value]
   return into >= 0 && into < STEP_LENGTHS_MS[step.value]
 })
-const emptySlots = computed(() => Math.max(0, Math.min(3, MAX_PLAYERS - activeMembers.value.length)))
+// Всегда не меньше четырёх карточек: ряд ровный и по центру.
+const emptySlots = computed(() => Math.max(0, Math.min(4, MAX_PLAYERS) - activeMembers.value.length))
 const revealed = computed(() => trackInfo(view.value?.track_id ?? ''))
 const lastRoundAnswers = computed(() => view.value?.history.find((h) => h.round === view.value?.cur_round)?.answers ?? [])
 const lastPoints = computed(() => (game.lastAnswer?.correct ? game.lastAnswer.points : null))
