@@ -22,7 +22,8 @@ const games = {
     kick: vi.fn(async () => undefined),
     invite: vi.fn(async () => true),
     leave: vi.fn(async () => undefined),
-    close: vi.fn(async () => undefined)
+    close: vi.fn(async () => undefined),
+    rematch: vi.fn(async () => 'new-room-id')
 }
 vi.mock('../game', () => ({ game, games, gameLink: () => 'x', pauseMainPlayer: vi.fn() }))
 vi.mock('../game/api', () => ({
@@ -137,7 +138,31 @@ describe('страница соревнования', () => {
         const rows = [...el.querySelectorAll('[data-testid="scoreboard-row"]')]
         expect(rows.map((r) => r.querySelector('[data-testid="scoreboard-points"]')!.textContent)).toEqual(['1100', '300'])
         expect(el.querySelectorAll('[data-testid="history-item"]')).toHaveLength(1)
+        expect(el.querySelectorAll('[data-testid="podium-slot"]')).toHaveLength(2)
         await click(el, 'results-leave')
         expect(games.leave).toHaveBeenCalled()
+    })
+
+    it('в раунде видно, кто уже ответил', async () => {
+        const t0 = Date.now()
+        game.view = { ...base(), phase: 'playing', cur_round: 0, round_start: t0 - 5000, play_start: t0 - 2000, round_end: t0 + 40000, reveal_end: t0 + 48000, track_id: 'a/t1', members: [member(me), member(peer, { done: true })] }
+        const el = await mount()
+        const chips = [...el.querySelectorAll('[data-testid="answer-chip"]')]
+        expect(chips.map((c) => c.getAttribute('data-done'))).toEqual(['0', '1'])
+        expect(el.querySelector('[data-testid="answer-progress"]')!.textContent).toContain('1 из 2')
+    })
+
+    it('после итогов: «Сыграть ещё раз» создаёт новую игру и переходит в неё', async () => {
+        game.view = { ...base(), phase: 'finished', members: [member(me, { points: 10 }), member(peer, { points: 20 })] }
+        const el = await mount()
+        expect(el.querySelector('[data-testid="results-again"]')!.textContent).toContain('Сыграть ещё раз')
+        await click(el, 'results-again')
+        expect(games.rematch).toHaveBeenCalled()
+    })
+
+    it('если кто-то уже создал новую игру — кнопка зовёт войти', async () => {
+        game.view = { ...base(), phase: 'finished', rematch: 'x', members: [member(me), member(peer)] }
+        const el = await mount()
+        expect(el.querySelector('[data-testid="results-again"]')!.textContent).toContain('Войти в новую игру')
     })
 })

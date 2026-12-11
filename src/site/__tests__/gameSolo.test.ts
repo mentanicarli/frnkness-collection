@@ -64,6 +64,7 @@ async function mount(mode: 'daily' | 'free') {
 
 beforeEach(() => {
     localStorage.clear()
+    localStorage.setItem('frnk-game-intro', '1')
     vi.clearAllMocks()
 })
 afterEach(() => {
@@ -138,12 +139,11 @@ describe('одиночная игра', () => {
         expect(JSON.parse(localStorage.getItem('frnk-game-daily-stats')!)).toMatchObject({ streak: 0, played: 1, won: 0 })
     })
 
-    it('свободная игра: выбор источника, следующий трек', async () => {
+    it('свободная игра стартует сразу, без отдельного экрана настройки', async () => {
         const el = await mount('free')
-        expect(el.querySelector('[data-testid="free-setup"]')).toBeTruthy()
-        el.querySelector<HTMLButtonElement>('[data-testid="free-start"]')!.click()
-        await flush()
+        expect(el.querySelector('[data-testid="free-setup"]')).toBeNull()
         expect(el.querySelectorAll('[data-testid="game-row"]')).toHaveLength(6)
+        expect(el.querySelectorAll('.gm-seg')).toHaveLength(6)
         for (let i = 0; i < 6; i++) {
             el.querySelector<HTMLButtonElement>('[data-testid="game-skip"]')!.click()
             await flush()
@@ -157,12 +157,24 @@ describe('одиночная игра', () => {
 
     it('избранное пустое — понятное сообщение', async () => {
         const el = await mount('free')
-        const radio = el.querySelector<HTMLInputElement>('input[value="favorites"]')!
-        radio.click()
-        radio.dispatchEvent(new Event('change'))
-        await flush()
-        el.querySelector<HTMLButtonElement>('[data-testid="free-start"]')!.click()
+        const select = el.querySelector<HTMLSelectElement>('[data-testid="free-source-select"]')!
+        select.value = 'favorites'
+        select.dispatchEvent(new Event('change'))
         await flush()
         expect(el.querySelector('[data-testid="free-error"]')!.textContent).toContain('избранном')
+    })
+
+    it('правила показываются один раз', async () => {
+        localStorage.removeItem('frnk-game-intro')
+        await mount('free')
+        expect(document.querySelector('[data-testid="game-intro"]')).toBeTruthy()
+        document.querySelector<HTMLButtonElement>('[data-testid="game-intro-ok"]')!.click()
+        await flush()
+        expect(localStorage.getItem('frnk-game-intro')).toBe('1')
+        app?.unmount()
+        host?.remove()
+        document.body.querySelectorAll('[data-testid="modal-backdrop"]').forEach((n) => n.remove())
+        await mount('free')
+        expect(document.querySelector('[data-testid="game-intro"]')).toBeNull()
     })
 })

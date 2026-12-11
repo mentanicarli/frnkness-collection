@@ -1,55 +1,46 @@
 <template>
-  <div class="shell shell-narrow social-page game-page" data-testid="game-solo-page">
-    <p class="social-kicker"><RouterLink :to="{ name: 'game' }" class="gm-back">Угадай трек</RouterLink></p>
-    <h1 class="social-h1">{{ mode === 'daily' ? 'Ежедневный' : 'Свободная игра' }}</h1>
-    <p v-if="mode === 'daily'" class="social-meta" data-testid="daily-meta">
-      Трек дня — один для всех, новый каждый день в полночь по Москве.<template v-if="streak > 0"> Серия: {{ streak }}.</template>
-    </p>
+  <div class="shell shell-narrow social-page game-page game-fit" data-testid="game-solo-page">
+    <div class="gm-screen">
+      <header class="gm-top">
+        <RouterLink :to="{ name: 'game' }" class="gm-back" aria-label="К режимам игры">← Угадай трек</RouterLink>
+        <span class="gm-top-title">{{ mode === 'daily' ? 'Ежедневный' : 'Свободная игра' }}</span>
+        <span class="gm-top-actions">
+          <span v-if="mode === 'daily' && streak > 0" class="gm-streak" title="Серия дней" data-testid="daily-streak">🔥 {{ streak }}</span>
+          <button class="gm-help" type="button" aria-label="Как играть" data-testid="game-intro-open" @click="introOpen = true">?</button>
+        </span>
+      </header>
 
-    <section v-if="mode === 'free' && !round" class="settings-section" data-testid="free-setup">
-      <h2>Откуда брать треки</h2>
-      <div class="gm-choices" role="radiogroup" aria-label="Источник треков">
-        <label class="gm-choice"><input v-model="sourceKind" type="radio" value="all"> Весь каталог</label>
-        <label class="gm-choice"><input v-model="sourceKind" type="radio" value="release"> Один релиз</label>
-        <label class="gm-choice"><input v-model="sourceKind" type="radio" value="favorites"> Моё избранное</label>
+      <div v-if="mode === 'free'" class="gm-source" data-testid="free-source">
+        <label class="gm-source-label" for="gm-source-select">Треки:</label>
+        <select id="gm-source-select" v-model="sourceValue" class="gm-source-select" data-testid="free-source-select" @change="applySource">
+          <option value="all">Весь каталог</option>
+          <option value="favorites">Моё избранное</option>
+          <option v-for="r in releaseOptions" :key="r.id" :value="`release:${r.id}`">{{ r.title }}</option>
+        </select>
       </div>
-      <select v-if="sourceKind === 'release'" v-model="releaseId" class="acc-input gm-select" aria-label="Релиз" data-testid="free-release">
-        <option v-for="r in releaseOptions" :key="r.id" :value="r.id">{{ r.title }}</option>
-      </select>
       <p v-if="setupError" class="acc-alert acc-alert-error" role="alert" data-testid="free-error">{{ setupError }}</p>
-      <div class="social-actions" style="margin-top: 1rem;">
-        <button class="acc-btn acc-btn-primary" type="button" data-testid="free-start" @click="startFree">Играть</button>
-      </div>
-    </section>
+      <p v-if="mode === 'daily' && !round" class="acc-alert acc-alert-error" role="alert" data-testid="daily-empty">Не удалось выбрать трек дня: каталог пуст.</p>
 
-    <p v-if="mode === 'daily' && !round" class="acc-alert acc-alert-error" role="alert" data-testid="daily-empty">Не удалось выбрать трек дня: каталог пуст.</p>
-
-    <template v-if="round">
-      <div class="gm-play">
+      <div v-if="round" class="gm-play">
         <AttemptRows :attempts="round.attempts" :current="step" :finished="status !== 'playing'" />
 
         <template v-if="status === 'playing'">
-          <StepBar :step="step" :playing="playing" :play-key="playKey" :length-ms="STEP_LENGTHS_MS[step]" />
+          <StepBar :step="step" :playing="playing" :play-key="playKey" />
           <div class="gm-controls">
-            <button class="gm-play-btn" type="button" :disabled="audio !== 'ready'" :aria-label="playing ? 'Играет' : `Играть ${stepLabel(step)}`" data-testid="game-play" @click="play">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-            </button>
+            <PlayButton :playing="playing" :disabled="audio !== 'ready'" :label="playing ? 'Играет' : `Играть ${stepLabel(step)}`" @play="play" />
           </div>
-          <p v-if="audio === 'loading'" class="acc-hint" data-testid="game-loading">Загружаем звук…</p>
-          <p v-else-if="audio === 'error'" class="acc-alert acc-alert-error" role="alert" data-testid="game-audio-error">
+          <p v-if="audio === 'loading'" class="gm-note" data-testid="game-loading">Загружаем звук…</p>
+          <p v-else-if="audio === 'error'" class="gm-note bad" role="alert" data-testid="game-audio-error">
             Не удалось загрузить звук.
             <button class="acc-link" type="button" @click="loadAudio">Повторить</button>
           </p>
           <GuessInput :disabled="audio !== 'ready'" :exclude="wrongIds" @guess="guess" />
-          <div class="social-actions gm-skip">
-            <button class="acc-btn acc-btn-sm" type="button" :disabled="audio !== 'ready'" data-testid="game-skip" @click="skip">
-              Пропустить<template v-if="step < 5"> · следующий отрезок {{ stepLabel(step + 1) }}</template>
-            </button>
-          </div>
+          <button class="gm-skip" type="button" :disabled="audio !== 'ready'" data-testid="game-skip" @click="skip">
+            Пропустить<template v-if="step < 5"> · +{{ stepLabel(step + 1) }}</template>
+          </button>
         </template>
 
         <section v-else class="gm-result" data-testid="game-result">
-          <p class="social-kicker">Итоги</p>
           <div class="gm-result-track">
             <img v-if="target.cover" class="gm-result-cover" :src="target.cover" :srcset="coverSrcset(target.cover)" sizes="96px" alt="" width="96" height="96">
             <div>
@@ -60,8 +51,8 @@
               </p>
             </div>
           </div>
-          <div class="social-actions" style="margin-top: 1rem;">
-            <button v-if="mode === 'daily'" class="acc-btn acc-btn-primary" type="button" data-testid="game-share" @click="share">Поделиться результатом</button>
+          <div class="gm-result-actions">
+            <button v-if="mode === 'daily'" class="acc-btn acc-btn-primary" type="button" data-testid="game-share" @click="share">Поделиться</button>
             <button v-else class="acc-btn acc-btn-primary" type="button" data-testid="game-next" @click="nextFree">Следующий трек</button>
             <RouterLink v-if="target.releaseId" class="acc-btn" :to="trackLocation" data-testid="game-open-track">Открыть трек</RouterLink>
           </div>
@@ -71,16 +62,18 @@
             <div><dt>Сыграно</dt><dd>{{ stats.played }}</dd></div>
             <div><dt>Угадано</dt><dd>{{ stats.played ? Math.round((stats.won / stats.played) * 100) : 0 }}%</dd></div>
           </dl>
-          <p v-if="mode === 'daily'" class="acc-hint" data-testid="daily-next">Следующий трек дня — через {{ untilNext }}.</p>
+          <p v-if="mode === 'daily'" class="gm-note" data-testid="daily-next">Следующий трек дня — через {{ untilNext }}</p>
         </section>
       </div>
-    </template>
+    </div>
+    <GameIntro :open="introOpen" @close="closeIntro" />
   </div>
 </template>
 
 <script setup lang="ts">
 // «Угадай трек» в одиночку: «Ежедневный» (один трек на всех в сутки по Москве,
 // прогресс и серия — в этом браузере) и «Свободная игра» (любые треки подряд).
+// Игра помещается в один экран и стоит по центру.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { releases } from '@/config'
@@ -93,11 +86,14 @@ import { favorites } from '../social/favorites'
 import { audioUrlOf, pauseMainPlayer, soloSnippets } from '../game'
 import { catalogTrackIds, dailyTrackId, mskDay } from '../game/daily'
 import { loadProgress, loadStats, recordDay, saveProgress, saveStats, visibleStreak, type DailyStats } from '../game/dailyStore'
+import { introSeen, markIntroSeen } from '../game/intro'
 import { pickRandom, poolFor, type GameSource } from '../game/guess'
 import { applyGuess, applySkip, currentStep, newRound, roundStatus, shareLine, winAttempt, type SoloRound } from '../game/soloGame'
 import { STEP_LENGTHS_MS, stepLabel } from '../game/steps'
 import AttemptRows from '../components/AttemptRows.vue'
+import GameIntro from '../components/GameIntro.vue'
 import GuessInput from '../components/GuessInput.vue'
+import PlayButton from '../components/PlayButton.vue'
 import StepBar from '../components/StepBar.vue'
 
 const route = useRoute()
@@ -119,13 +115,14 @@ const playing = ref(false)
 const playKey = ref(0)
 const nowMs = ref(Date.now())
 const setupError = ref('')
+const introOpen = ref(!introSeen(storage))
 
-const sourceKind = ref<GameSource['kind']>('all')
+const sourceValue = ref('all')
 const releaseOptions = Object.entries(releases)
   .filter(([, r]) => !r.upcoming)
   .map(([id, r]) => ({ id, title: r.title }))
-const releaseId = ref(releaseOptions[0]?.id ?? '')
 const played: string[] = []
+let freePool: string[] = []
 
 const status = computed(() => (round.value ? roundStatus(round.value) : 'playing'))
 const step = computed(() => (round.value ? currentStep(round.value) : 0))
@@ -146,7 +143,11 @@ const untilNext = computed(() => {
 })
 
 let ticker: ReturnType<typeof setInterval> | null = null
-let endTimer: ReturnType<typeof setTimeout> | null = null
+
+function closeIntro() {
+  introOpen.value = false
+  markIntroSeen(storage)
+}
 
 function initDaily() {
   day.value = mskDay(Date.now())
@@ -176,7 +177,6 @@ async function loadAudio() {
 }
 
 function stopSound() {
-  if (endTimer) clearTimeout(endTimer)
   soloSnippets.stop()
   playing.value = false
 }
@@ -188,10 +188,9 @@ async function play() {
     showNotice('Браузер не разрешил звук — нажми ещё раз', true)
     return
   }
-  const len = STEP_LENGTHS_MS[step.value]
   playKey.value++
   playing.value = true
-  soloSnippets.play(len, 0, () => {
+  soloSnippets.play(STEP_LENGTHS_MS[step.value], 0, () => {
     playing.value = false
   })
 }
@@ -222,19 +221,21 @@ function skip() {
   afterChange()
 }
 
-function startFree() {
-  const source: GameSource = sourceKind.value === 'release' ? { kind: 'release', releaseId: releaseId.value } : { kind: sourceKind.value }
+/** Источник свободной игры выбран (или игра только открылась): новый пул и новый трек. */
+function applySource() {
+  const v = sourceValue.value
+  const source: GameSource = v.startsWith('release:') ? { kind: 'release', releaseId: v.slice(8) } : v === 'favorites' ? { kind: 'favorites' } : { kind: 'all' }
   const pool = poolFor(releases, source, [...favorites.ids])
   if (!pool.length) {
-    setupError.value = sourceKind.value === 'favorites' ? 'В избранном пока нет треков из каталога.' : 'В этом источнике нет треков.'
+    setupError.value = source.kind === 'favorites' ? 'В избранном пока нет треков из каталога.' : 'В этом источнике нет треков.'
     return
   }
   setupError.value = ''
-  nextFree(pool)
+  freePool = pool
+  played.length = 0
+  nextFree()
 }
-let freePool: string[] = []
-function nextFree(pool?: string[]) {
-  if (Array.isArray(pool)) freePool = pool
+function nextFree() {
   stopSound()
   const id = pickRandom(freePool, played)
   if (!id) return
@@ -259,8 +260,16 @@ function onVisible() {
   if (document.visibilityState === 'visible' && mode.value === 'daily' && mskDay(Date.now()) !== day.value) initDaily()
 }
 
-onMounted(() => {
+function start() {
+  stopSound()
+  round.value = null
+  setupError.value = ''
   if (mode.value === 'daily') initDaily()
+  else applySource()
+}
+
+onMounted(() => {
+  start()
   ticker = setInterval(() => (nowMs.value = Date.now()), 1000)
   document.addEventListener('visibilitychange', onVisible)
 })
@@ -269,9 +278,5 @@ onBeforeUnmount(() => {
   if (ticker) clearInterval(ticker)
   document.removeEventListener('visibilitychange', onVisible)
 })
-watch(mode, () => {
-  stopSound()
-  round.value = null
-  if (mode.value === 'daily') initDaily()
-})
+watch(mode, start)
 </script>

@@ -238,20 +238,32 @@ describe('контроллер соревнования', () => {
     })
 })
 
-describe('опрос после итогов', () => {
-    it('после итогов опрос прекращается', async () => {
+describe('после итогов', () => {
+    function mk(states: GameView[], rematch: () => Promise<GameView>) {
         const c = clock()
-        const fin = view({ phase: 'finished', cur_round: 4 })
-        let polls = 0
-        const api = { join: async () => view(), state: async () => (polls++, fin) } as unknown as GameApi
+        let i = 0
+        const api = { join: async () => states[0], state: async () => states[Math.min(++i, states.length - 1)], rematch } as unknown as GameApi
         const ctl = createGameController({
             api, player: fakePlayer().p, audioUrl: () => null, releases: () => releases, favoriteIds: () => [],
             deviceNow: c.now, setTimer: (fn, ms) => c.set(fn, ms), clearTimer: c.clear
         })
+        return { c, ctl }
+    }
+    it('опрос идёт реже и узнаёт о новой игре', async () => {
+        const fin = view({ phase: 'finished', cur_round: 4 })
+        const { c, ctl } = mk([fin, fin, { ...fin, rematch: 'g2' }], async () => view())
         await ctl.open('g1')
+        await c.advance(3900)
+        expect(ctl.state.view?.rematch).toBeUndefined()
         await c.advance(10_000)
-        expect(polls).toBe(1)
-        expect(ctl.state.view?.phase).toBe('finished')
-        expect(c.pending()).toBe(0)
+        expect(ctl.state.view?.rematch).toBe('g2')
+    })
+    it('«ещё раз» переключает контроллер на новую игру', async () => {
+        const fin = view({ phase: 'finished', cur_round: 4 })
+        const { ctl } = mk([fin], async () => view({ id: 'g2' }))
+        await ctl.open('g1')
+        expect(await ctl.rematch()).toBe('g2')
+        expect(ctl.state.view?.id).toBe('g2')
+        expect(ctl.state.view?.phase).toBe('lobby')
     })
 })

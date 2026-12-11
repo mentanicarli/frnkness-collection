@@ -325,6 +325,49 @@ describe('игра: соревнование', () => {
         })
     })
 
+    describe('сыграть ещё раз', () => {
+        const finished = async () => {
+            const room = await mk(USER, 5)
+            await join(USER2, room)
+            await join(crowd(1), room)
+            await start(USER, room)
+            await db.query(`update public.game_rooms set round_start = round_start - interval '10 minutes', round_end = round_end - interval '10 minutes' where id = $1`, [room])
+            expect((await state(USER, room)).phase).toBe('finished')
+            return room
+        }
+        it('пока игра идёт, нельзя', async () => {
+            const room = await mk(USER, 5)
+            await join(USER2, room)
+            await start(USER, room)
+            await expect(rpc(USER, 'public.game_rematch($1)', [room])).rejects.toThrow(/ещё идёт/)
+        })
+        it('первый создаёт новую игру с теми же настройками, остальные заходят в неё', async () => {
+            const room = await finished()
+            expect((await state(USER2, room)).rematch).toBeNull()
+            const made = await rpc(USER2, 'public.game_rematch($1)', [room])
+            expect(made).toMatchObject({ phase: 'lobby', rounds: 5, source: { kind: 'all' }, owner_id: USER2.sub })
+            expect(made.id).not.toBe(room)
+            const seen = await state(USER, room)
+            expect(seen.rematch).toBe(made.id)
+            const joined = await rpc(USER, 'public.game_rematch($1)', [room])
+            expect(joined.id).toBe(made.id)
+            expect(joined.members.map((m: any) => m.user.nick)).toEqual(['Второй', 'Яна'])
+            await rpc(crowd(1), 'public.game_rematch($1)', [room])
+            expect((await state(USER2, made.id)).members).toHaveLength(3)
+            // Старая игра остаётся с итогами у тех, кто в ней ещё не вышел; вышедшие из неё в новой.
+            await expect(rpc(OWNER, 'public.game_rematch($1)', [room])).rejects.toThrow(/не в этой игре/)
+            await expect(state(USER, room)).rejects.toThrow(/не в этой игре/)
+        })
+        it('новая игра уже началась или закрыта — создаётся другая', async () => {
+            const room = await finished()
+            const first = await rpc(USER2, 'public.game_rematch($1)', [room])
+            await rpc(USER2, 'public.game_close($1)', [first.id])
+            const again = await rpc(USER, 'public.game_rematch($1)', [room])
+            expect(again.id).not.toBe(first.id)
+            expect(again.owner_id).toBe(USER.sub)
+        })
+    })
+
     describe('уборка и блокировки', () => {
         it('простаивающая игра закрывается через 30 минут', async () => {
             const room = await mk(USER)

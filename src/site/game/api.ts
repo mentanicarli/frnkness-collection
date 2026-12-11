@@ -53,6 +53,8 @@ export interface GameView {
     members: GameMember[]
     history: RoundHistory[]
     me: { wrong: number; solved: boolean; locked_until: number | null; is_member: boolean }
+    /** Новая игра «ещё раз», пока она собирает игроков (после итогов). */
+    rematch?: string | null
 }
 
 export type GameInfo = {
@@ -97,6 +99,7 @@ export interface GameApi {
     my(): Promise<GameMine | null>
     state(roomId: string): Promise<GameView>
     start(roomId: string, pool: string[]): Promise<GameView>
+    rematch(roomId: string): Promise<GameView>
     answer(roomId: string, round: number, guessId: string): Promise<AnswerResult>
     kick(roomId: string, userId: string): Promise<void>
     invite(roomId: string, userId: string): Promise<void>
@@ -118,6 +121,7 @@ export const gameApi: GameApi = {
     my: () => rpc<GameMine | null>('game_my'),
     state: (roomId) => rpc<GameView>('game_state', { p_room: roomId }),
     start: (roomId, pool) => rpc<GameView>('game_start', { p_room: roomId, p_pool: pool }),
+    rematch: (roomId) => rpc<GameView>('game_rematch', { p_room: roomId }),
     answer: (roomId, round, guessId) => rpc<AnswerResult>('game_answer', { p_room: roomId, p_round: round, p_guess: guessId }),
     kick: async (roomId, userId) => {
         await rpc<null>('game_kick', { p_room: roomId, p_user: userId })

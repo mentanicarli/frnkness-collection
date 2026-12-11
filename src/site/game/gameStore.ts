@@ -19,6 +19,8 @@ import type { Releases } from '@/types'
 
 export const POLL_LOBBY_MS = 2000
 export const POLL_PLAY_MS = 1000
+/** После итогов узнаём, не создал ли кто-то новую игру. */
+export const POLL_FINISHED_MS = 4000
 export const CLOCK_KEEP = 10
 /** За сколько мс до начала отрезка отдаём его звуку (Web Audio запускает точно). */
 export const PLAY_LEAD_MS = 120
@@ -190,9 +192,9 @@ export function createGameController(deps: GameDeps) {
             if (++failures >= OFFLINE_AFTER) state.offline = true
         }
         const phase = state.view?.phase
-        // Итоги получены — опрашивать больше незачем.
-        if (forEpoch === epoch && roomId && phase !== 'finished') {
-            pollTimer = deps.setTimer(() => void poll(), phase === 'lobby' || !phase ? POLL_LOBBY_MS : POLL_PLAY_MS)
+        if (forEpoch === epoch && roomId) {
+            const wait = phase === 'finished' ? POLL_FINISHED_MS : phase === 'lobby' || !phase ? POLL_LOBBY_MS : POLL_PLAY_MS
+            pollTimer = deps.setTimer(() => void poll(), wait)
         }
     }
 
@@ -276,6 +278,15 @@ export function createGameController(deps: GameDeps) {
             if (pollTimer) deps.clearTimer(pollTimer)
             void poll()
             return res
+        },
+        /** «Сыграть ещё раз»: новая игра с теми же настройками или заход в уже созданную. Возвращает её id. */
+        async rematch(): Promise<string | null> {
+            const v = state.view
+            if (!v) return null
+            const view = await run(() => deps.api.rematch(v.id))
+            if (!view) return null
+            begin(view)
+            return view.id
         },
         async kick(userId: string) {
             const v = state.view

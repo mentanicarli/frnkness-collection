@@ -2,24 +2,31 @@
   <div class="shell shell-narrow social-page game-page" data-testid="game-page">
     <p class="social-kicker">Игра</p>
     <h1 class="social-h1">Угадай трек</h1>
-    <p class="social-meta">Слушай отрезок и угадывай, какой это трек: 0,5 · 1 · 2 · 4 · 8 · 15 секунд.</p>
+    <p class="social-meta">Слушай короткий отрезок и угадывай трек. С каждой попыткой он длиннее: 0,5 → 1 → 2 → 4 → 8 → 15 секунд.</p>
 
     <ul class="gm-modes">
       <li>
-        <RouterLink class="gm-mode" :to="{ name: 'game-solo', params: { mode: 'daily' } }" data-testid="mode-daily">
+        <RouterLink class="gm-mode gm-mode-daily" :class="dailyState.kind" :to="{ name: 'game-solo', params: { mode: 'daily' } }" data-testid="mode-daily">
+          <span class="gm-mode-badge" data-testid="daily-state">{{ dailyState.text }}</span>
           <span class="gm-mode-name">Ежедневный</span>
-          <span class="gm-mode-text">Один трек на всех в сутки. Серия дней и результат, которым можно поделиться.</span>
+          <span class="gm-mode-text">Трек дня — один для всех. Новый каждый день в полночь по Москве.</span>
+          <span class="gm-mode-foot">
+            <span v-if="streak > 0" class="gm-streak" data-testid="daily-streak">🔥 серия {{ streak }}</span>
+            <span class="gm-mode-time">{{ dailyState.kind === 'new' ? 'Играть' : `Новый через ${untilNext}` }}</span>
+          </span>
         </RouterLink>
       </li>
       <li>
         <RouterLink class="gm-mode" :to="{ name: 'game-solo', params: { mode: 'free' } }" data-testid="mode-free">
+          <span class="gm-mode-badge">без ограничений</span>
           <span class="gm-mode-name">Свободная игра</span>
           <span class="gm-mode-text">Любые треки подряд: весь каталог, один релиз или избранное.</span>
+          <span class="gm-mode-foot"><span class="gm-mode-time">Играть</span></span>
         </RouterLink>
       </li>
     </ul>
 
-    <section class="settings-section" aria-labelledby="gm-contest">
+    <section class="settings-section gm-contest" aria-labelledby="gm-contest">
       <h2 id="gm-contest">Соревнование</h2>
       <p class="acc-hint">Зайдите в игру вместе, слушайте одни и те же отрезки и отвечайте на скорость. Очки — за быстрый ответ, в конце — таблица.</p>
 
@@ -71,7 +78,7 @@
 
 <script setup lang="ts">
 // Главная «Угадай трек»: режимы, создание соревнования, приглашения и возврат в свою игру.
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { releases } from '@/config'
 import { errorText } from '../social/api'
@@ -83,6 +90,9 @@ import type { GameSource } from '../game/guess'
 import { poolFor } from '../game/guess'
 import { ROUND_OPTIONS } from '../game/steps'
 import { favorites } from '../social/favorites'
+import { dailyTrackId, catalogTrackIds, mskDay } from '../game/daily'
+import { loadProgress, loadStats, visibleStreak } from '../game/dailyStore'
+import { roundStatus, newRound, winAttempt } from '../game/soloGame'
 import NickWithTag from '../components/NickWithTag.vue'
 import UserRow from '../components/UserRow.vue'
 
@@ -99,7 +109,37 @@ const mine = ref<GameMine | null>(null)
 const invites = ref<GameInvite[]>([])
 const roomBlocked = ref(!!room.roomId)
 
+// Состояние «Ежедневного» берём из этого браузера.
+const storage = (() => {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+})()
+const nowMs = ref(Date.now())
+let ticker: ReturnType<typeof setInterval> | null = null
+const stats = loadStats(storage)
+const day = computed(() => mskDay(nowMs.value))
+const streak = computed(() => visibleStreak(stats, day.value))
+const dailyState = computed<{ kind: 'new' | 'won' | 'lost' | 'going'; text: string }>(() => {
+  const id = dailyTrackId(catalogTrackIds(releases), day.value)
+  const attempts = loadProgress(storage, day.value).attempts
+  if (!id || !attempts.length) return { kind: 'new', text: 'сегодня не сыграно' }
+  const r = newRound(id, attempts)
+  const st = roundStatus(r)
+  if (st === 'won') return { kind: 'won', text: `угадано с ${winAttempt(r)} попытки` }
+  if (st === 'lost') return { kind: 'lost', text: 'сегодня не угадано' }
+  return { kind: 'going', text: `идёт: попыток ${attempts.length} из 6` }
+})
+const untilNext = computed(() => {
+  const left = Math.max(0, 86_400_000 - ((nowMs.value + 3 * 3_600_000) % 86_400_000))
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(Math.floor(left / 3_600_000))}:${p(Math.floor(left / 60_000) % 60)}:${p(Math.floor(left / 1000) % 60)}`
+})
+
 onMounted(async () => {
+  ticker = setInterval(() => (nowMs.value = Date.now()), 1000)
   try {
     const [m, list] = await Promise.all([gameApi.my(), gameApi.invitesList()])
     mine.value = m
@@ -107,6 +147,10 @@ onMounted(async () => {
   } catch (e) {
     if (isGameUnavailable(e)) unavailable.value = true
   }
+})
+
+onBeforeUnmount(() => {
+  if (ticker) clearInterval(ticker)
 })
 
 async function create() {
