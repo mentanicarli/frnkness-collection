@@ -1,14 +1,14 @@
 <template>
   <div class="shell shell-narrow social-page game-page game-fit" data-testid="game-solo-page">
     <div class="gm-screen">
-      <header class="gm-top">
+      <div class="gm-top">
         <RouterLink :to="{ name: 'game' }" class="gm-back" aria-label="К режимам игры">← Угадай трек</RouterLink>
         <span class="gm-top-title">{{ mode === 'daily' ? 'Ежедневный' : 'Свободная игра' }}</span>
         <span class="gm-top-actions">
           <span v-if="mode === 'daily' && streak > 0" class="gm-streak" title="Серия дней" data-testid="daily-streak">🔥 {{ streak }}</span>
           <button class="gm-help" type="button" aria-label="Как играть" data-testid="game-intro-open" @click="introOpen = true">?</button>
         </span>
-      </header>
+      </div>
 
       <div v-if="mode === 'free'" class="gm-source" data-testid="free-source">
         <label class="gm-source-label" for="gm-source-select">Треки:</label>

@@ -19,6 +19,9 @@ async function openAs(browser: Browser, social: SocialBackend, user: MockUser, h
 
 /** Нет вертикальной прокрутки страницы. */
 async function fits(page: Page): Promise<void> {
+    // верх экрана не уходит под шапку
+    const top = await page.evaluate(() => document.querySelector('.gm-top')?.getBoundingClientRect().top ?? 100)
+    expect(top, 'верх игры под шапкой').toBeGreaterThanOrEqual(60)
     const [sh, ih] = await page.evaluate(() => [document.documentElement.scrollHeight, window.innerHeight])
     expect(sh, `страница выше окна: ${sh} > ${ih}`).toBeLessThanOrEqual(ih + 1)
 }
@@ -36,6 +39,23 @@ test('одиночная игра помещается в один экран', 
     await page.screenshot({ path: 'test-results/game-daily.png' })
     await fits(page)
     await page.getByTestId('game-skip').click({ trial: true }).catch(() => undefined)
+})
+
+test('одиночная игра помещается и в низкое окно', async ({ browser }) => {
+    const social = new SocialBackend(DEFAULT_USERS)
+    await social.ready()
+    for (const [w, h] of [[900, 400], [390, 700]]) {
+        const context = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' })
+        const page = await context.newPage()
+        await installMocks(page, { social })
+        await signInSite(page, PLAIN_USER)
+        await page.addInitScript(() => localStorage.setItem('frnk-game-intro', '1'))
+        await page.goto('/#/game/free')
+        await expect(page.getByTestId('game-rows')).toBeVisible()
+        await page.waitForTimeout(600)
+        await page.screenshot({ path: `test-results/game-free-${w}x${h}.png` })
+        await fits(page)
+    }
 })
 
 test('соревнование: двое играют, итоги с пьедесталом, «Сыграть ещё раз»', async ({ browser }) => {

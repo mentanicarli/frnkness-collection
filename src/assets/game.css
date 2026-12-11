@@ -126,7 +126,7 @@
 
 /* Один экран по центру: без прокрутки */
 .game-page.game-fit { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.game-page .gm-screen { min-height: calc(100dvh - 5.375rem); display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; max-width: 34rem; margin: 0 auto; }
+.game-page .gm-screen { min-height: calc(100dvh - 5.375rem); display: flex; flex-direction: column; justify-content: flex-start; gap: 0.75rem; max-width: 34rem; margin: 0 auto; }
 .game-room .gm-screen { max-width: 64rem; }
 .gm-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.75rem; font-size: 0.875rem; }
 .gm-top-title { font-family: 'Unbounded'; font-weight: 700; font-size: 0.9375rem; text-align: center; }
@@ -244,3 +244,37 @@
 @media (prefers-reduced-motion: reduce) {
   .gm-row.right, .gm-row.wrong, .gm-result-cover, .gm-lobby-card, .gm-podium-slot, .gm-count, .gm-play-btn.playing, .gm-orb.on, .gm-wave i { animation: none; }
 }
+
+/* Отступ перед «Создать игру» */
+.gm-create .social-actions { margin-top: 1.25rem; }
+
+/* Низкое окно: попытки слева, управление справа — чтобы не прокручивать */
+@media (max-height: 34rem) and (min-width: 40rem) {
+  .game-page.game-fit .gm-play { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; row-gap: 0.5rem; align-items: center; }
+  .game-fit .gm-play > .gm-rows { grid-column: 1; grid-row: 1 / span 5; }
+  .game-fit .gm-play > :not(.gm-rows) { grid-column: 2; }
+  .game-fit .gm-play > .gm-result { grid-column: 1 / -1; }
+  .game-fit .gm-row { min-height: 1.5rem; padding: 0.125rem 0.625rem; }
+  .game-fit .gm-play-btn { width: 3.75rem; height: 3.75rem; }
+  .game-fit .gm-wave { height: 1.75rem; }
+  .game-fit .gm-input { height: 2.5rem; }
+  .game-page.game-fit .gm-screen { gap: 0.375rem; }
+}
+/* Узкий и низкий (телефон): плотнее */
+@media (max-height: 40rem) and (max-width: 40rem) {
+  .game-fit .gm-row { min-height: 1.5rem; padding: 0.125rem 0.625rem; }
+  .game-fit .gm-play-btn { width: 4rem; height: 4rem; }
+  .game-fit .gm-input { height: 2.5rem; }
+}
+
+/* Центр без обрезки сверху: если не помещается, лишнее уходит вниз, а не под шапку */
+.game-page .gm-screen::before, .game-page .gm-screen::after { content: ''; flex: 1 1 0; }
+@media (max-height: 48rem) and (max-width: 40rem) {
+  .game-fit .gm-row { min-height: 1.5rem; padding: 0.125rem 0.625rem; }
+  .game-fit .gm-play-btn { width: 4rem; height: 4rem; }
+  .game-fit .gm-input { height: 2.5rem; }
+  .game-page.game-fit .gm-screen { gap: 0.375rem; }
+  .game-fit .gm-play { gap: 0.375rem; }
+}
+.gm-top .gm-back { white-space: nowrap; }
+.game-page .gm-top { grid-template-columns: auto 1fr auto; }

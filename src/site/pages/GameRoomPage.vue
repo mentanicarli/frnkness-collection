@@ -3,11 +3,11 @@
     <div class="gm-screen">
       <!-- Ещё не в игре: карточка и кнопка «Войти» (нажатие — разрешение на звук) -->
       <template v-if="!view">
-        <header class="gm-top">
+        <div class="gm-top">
           <RouterLink :to="{ name: 'game' }" class="gm-back">← Угадай трек</RouterLink>
           <span class="gm-top-title">Соревнование</span>
           <span></span>
-        </header>
+        </div>
         <p v-if="loading || game.status === 'loading'" class="gm-note">Загрузка…</p>
         <p v-else-if="game.status === 'unavailable'" class="acc-alert acc-alert-info" data-testid="room-unavailable">Соревнование пока недоступно.</p>
         <p v-else-if="game.status === 'closed'" class="acc-alert acc-alert-info" data-testid="room-closed">{{ game.error || 'Игра закрыта.' }}</p>
@@ -30,13 +30,13 @@
       </template>
 
       <template v-else>
-        <header class="gm-top">
+        <div class="gm-top">
           <RouterLink :to="{ name: 'game' }" class="gm-back">← Угадай трек</RouterLink>
           <span class="gm-top-title">Соревнование</span>
           <span class="gm-top-actions">
             <button class="gm-help" type="button" aria-label="Как играть" data-testid="game-intro-open" @click="introOpen = true">?</button>
           </span>
-        </header>
+        </div>
         <p v-if="game.offline" class="acc-alert acc-alert-error" role="alert" data-testid="room-offline">Нет связи с сервером. Игра идёт — пробуем подключиться…</p>
 
         <!-- Сбор игроков -->
