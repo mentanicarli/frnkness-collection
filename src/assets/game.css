@@ -296,3 +296,4 @@
 .game-page .gm-contest { margin-top: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 0.875rem; background: var(--bg-card); border-top-width: 1px; }
 .game-page .gm-contest > h2 { font-family: 'Unbounded'; font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; margin: 0 0 0.375rem; display: flex; align-items: center; gap: 0.625rem; }
 .game-page .gm-contest > h2::after { content: 'вдвоём и больше'; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 0.6875rem; letter-spacing: 0.06em; padding: 0.25rem 0.625rem; border-radius: 999px; border: 1px solid var(--border); color: var(--fg-muted); }
+.game-page .gm-contest { max-width: none; }
