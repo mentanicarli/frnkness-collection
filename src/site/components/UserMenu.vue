@@ -39,6 +39,11 @@
         </div>
 
         <div class="menu-group" role="group">
+          <RouterLink v-if="game.view && game.view.phase !== 'finished'" class="menu-item" role="menuitem" :to="{ name: 'game-room', params: { id: game.view.id } }" data-testid="menu-game-return"><MenuIcon name="game" />Вернуться в игру</RouterLink>
+          <RouterLink v-else class="menu-item" role="menuitem" :to="{ name: 'game' }" data-testid="menu-game"><MenuIcon name="game" />Угадай трек</RouterLink>
+        </div>
+
+        <div class="menu-group" role="group">
           <RouterLink v-if="room.roomId" class="menu-cta" role="menuitem" :to="{ name: 'room', params: { id: room.roomId } }" data-testid="menu-room"><MenuIcon name="enter" />Вернуться в комнату «{{ room.title }}»</RouterLink>
           <button v-else class="menu-cta" role="menuitem" type="button" data-testid="menu-create-room" @click="openCreateRoom"><MenuIcon name="plus" />Создать комнату</button>
         </div>
@@ -65,6 +70,7 @@ import { session } from '@/site/session'
 import { pendingCount } from '@/site/social/friends'
 import { recapStore } from '@/site/recap/store'
 import { openCreateRoom, room } from '@/site/rooms'
+import { game } from '@/site/game'
 import { openFeedback } from '@/site/feedback/store'
 import UserAvatar from './UserAvatar.vue'
 import NickWithTag from './NickWithTag.vue'

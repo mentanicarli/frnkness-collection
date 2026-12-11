@@ -4,6 +4,7 @@ import './assets/fonts.css'
 import './assets/app.css'
 import './assets/account.css'
 import './assets/social.css'
+import './assets/game.css'
 import './assets/user-tag.css'
 import './assets/mobile.css'
 

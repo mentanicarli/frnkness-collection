@@ -44,6 +44,16 @@
         </ul>
       </section>
 
+      <section v-if="gameInvites.length" class="settings-section" aria-labelledby="fr-games">
+        <h2 id="fr-games">Приглашения в игру <span class="badge" data-testid="game-invites-count">{{ gameInvites.length }}</span></h2>
+        <ul class="user-list">
+          <UserRow v-for="inv in gameInvites" :key="inv.room_id" :user="inv.from" :sub="`зовёт в «Угадай трек» · ${inv.rounds} раундов`">
+            <button class="acc-btn acc-btn-primary acc-btn-sm" type="button" :disabled="busy" data-testid="game-invite-enter" @click="enterGame(inv)">Войти</button>
+            <button class="acc-btn acc-btn-sm" type="button" :disabled="busy" @click="dismissGame(inv)">Отклонить</button>
+          </UserRow>
+        </ul>
+      </section>
+
       <section v-if="list.incoming.length" class="settings-section" aria-labelledby="fr-in">
         <h2 id="fr-in">Заявки в друзья <span class="badge" data-testid="incoming-count">{{ list.incoming.length }}</span></h2>
         <ul class="user-list">
@@ -86,6 +96,8 @@ import { RouterLink, useRouter } from 'vue-router'
 import { api, errorText, type FriendsList, type Profile, type Relation } from '../social/api'
 import { createDiscover } from '../social/discover'
 import { roomApi, type RoomInvite } from '../rooms/api'
+import { gameApi, type GameInvite } from '../game/api'
+import { games } from '../game'
 import { openCreateRoom, room, rooms } from '../rooms'
 import { friendRequests, refreshFriendRequests, setFastFriendPolling } from '../social/friends'
 import { showNotice } from '../social/notice'
@@ -101,6 +113,7 @@ const RELATION_TEXT: Record<Relation, string> = { self: '', friend: '', incoming
 const router = useRouter()
 const list = ref<FriendsList | null>(null)
 const invites = ref<RoomInvite[]>([])
+const gameInvites = ref<GameInvite[]>([])
 const busy = ref(false)
 const query = ref('')
 const discover = createDiscover()
@@ -119,7 +132,11 @@ const nowPlayingTitle = (id: string) => trackInfo(id).title
 /** Перечитать списки. refreshBadge=false — когда список обновляется из-за значка (чтобы не ходить по кругу). */
 async function reload(refreshBadge = true) {
   try {
-    ;[list.value, invites.value] = await Promise.all([api.friendsList(), roomApi.invitesList().catch(() => [])])
+    ;[list.value, invites.value, gameInvites.value] = await Promise.all([
+      api.friendsList(),
+      roomApi.invitesList().catch(() => []),
+      gameApi.invitesList().catch(() => [])
+    ])
   } catch (e) {
     showNotice(errorText(e), true)
   }
@@ -149,6 +166,34 @@ async function enter(inv: RoomInvite) {
     await dismiss(inv)
   } finally {
     busy.value = false
+  }
+}
+
+// «Войти» в игру: нажатие — разрешение на звук.
+async function enterGame(inv: GameInvite) {
+  busy.value = true
+  try {
+    await games.enableSound()
+    if (await games.open(inv.room_id)) {
+      void gameApi.inviteDismiss(inv.room_id).catch(() => undefined)
+      void refreshFriendRequests()
+      void router.push({ name: 'game-room', params: { id: inv.room_id } })
+    } else {
+      showNotice('Не удалось войти в игру', true)
+      await dismissGame(inv)
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
+async function dismissGame(inv: GameInvite) {
+  try {
+    await gameApi.inviteDismiss(inv.room_id)
+    gameInvites.value = gameInvites.value.filter((i) => i.room_id !== inv.room_id)
+    void refreshFriendRequests()
+  } catch (e) {
+    showNotice(errorText(e), true)
   }
 }
 

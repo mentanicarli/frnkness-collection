@@ -1,10 +1,11 @@
 import { shallowReactive } from 'vue'
 import { api } from './api'
 import { roomApi } from '../rooms/api'
+import { gameApi } from '../game/api'
 
 /**
  * Индикатор новых заявок в шапке: число входящих заявок, ещё не
- * принятых и не отклонённых, и приглашений в комнаты (показываются так же).
+ * принятых и не отклонённых, и приглашений в комнаты и в игру (показываются так же).
  * Перечитываем при входе, раз в 2 минуты, когда вкладка снова на экране,
  * и после действий на странице «Друзья».
  */
@@ -23,10 +24,14 @@ let seq = 0
 export async function refreshFriendRequests(): Promise<void> {
     const my = ++seq
     try {
-        const [n, invites] = await Promise.all([api.friendRequestsCount(), roomApi.invitesCount().catch(() => 0)])
+        const [n, roomInvites, gameInvites] = await Promise.all([
+            api.friendRequestsCount(),
+            roomApi.invitesCount().catch(() => 0),
+            gameApi.invitesCount().catch(() => 0)
+        ])
         if (my === seq) {
             friendRequests.incoming = Number(n) || 0
-            friendRequests.invites = Number(invites) || 0
+            friendRequests.invites = (Number(roomInvites) || 0) + (Number(gameInvites) || 0)
         }
     } catch {
         // Индикатор — не главное; ошибку не показываем.

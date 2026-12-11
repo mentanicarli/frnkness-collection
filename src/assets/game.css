@@ -1,0 +1,113 @@
+/* «Угадай трек»: режимы, поле ответа, шкала отрезков, попытки, соревнование. */
+.game-page { --gm-ok: #6ee7a0; --gm-bad: #ff7a7a; }
+.game-page .gm-back { color: inherit; text-decoration: none; }
+.game-page .gm-back:hover { color: var(--fg); }
+.gm-muted { color: var(--fg-faint); }
+
+/* Режимы */
+.gm-modes { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.gm-mode { display: flex; flex-direction: column; gap: 0.375rem; padding: 1.125rem 1.25rem; border: 1px solid var(--border); border-radius: 0.875rem; background: var(--bg-card); color: var(--fg); text-decoration: none; transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease); }
+.gm-mode:hover, .gm-mode:focus-visible { border-color: var(--fg-muted); background: var(--bg-elevated); }
+.gm-mode-name { font-family: 'Unbounded'; font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
+.gm-mode-text { color: var(--fg-muted); font-size: 0.875rem; line-height: 1.45; }
+
+/* Выбор */
+.gm-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.gm-choice { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 0.875rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.875rem; cursor: pointer; }
+.gm-choice:has(input:checked) { border-color: var(--fg); background: var(--default-soft); }
+.gm-choice input { accent-color: var(--fg); }
+.gm-field { margin-top: 1rem; }
+.gm-label { font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-faint); }
+.gm-select { margin-top: 0.625rem; max-width: 22rem; }
+.gm-return { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+.gm-invites { margin-top: 1.5rem; }
+
+/* Попытки */
+.gm-play { margin-top: 1.25rem; max-width: 32rem; }
+.gm-rows { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: 0.375rem; }
+.gm-row { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; padding: 0.5rem 0.875rem; border: 1px solid var(--line); border-radius: 0.625rem; font-size: 0.875rem; color: var(--fg-faint); }
+.gm-row.current { border-color: var(--fg-muted); color: var(--fg); background: var(--default-soft); }
+.gm-row-step { font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; min-width: 2.75rem; color: var(--fg-faint); }
+.gm-row-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-row.wrong { border-color: color-mix(in srgb, var(--gm-bad) 45%, transparent); color: var(--gm-bad); }
+.gm-row.right { border-color: color-mix(in srgb, var(--gm-ok) 55%, transparent); color: var(--gm-ok); }
+.gm-row.skip { color: var(--fg-muted); }
+
+/* Шкала отрезков */
+.gm-bar { position: relative; height: 0.5rem; border-radius: 999px; background: var(--line); margin: 1rem 0 0.375rem; overflow: visible; }
+.gm-bar-open { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--border); }
+.gm-bar-play { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--fg); animation: gm-fill var(--gm-len, 1s) linear forwards; }
+@keyframes gm-fill { to { width: var(--gm-w, 100%); } }
+.gm-bar-tick { position: absolute; top: -0.25rem; width: 2px; height: 1rem; margin-left: -1px; background: var(--fg-faint); border-radius: 1px; }
+.gm-bar-tick.on { background: var(--fg); }
+.gm-bar-labels { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; color: var(--fg-faint); margin-bottom: 0.75rem; }
+.gm-controls { display: flex; justify-content: center; margin: 0.5rem 0 1rem; }
+.gm-play-btn { width: 4.5rem; height: 4.5rem; border-radius: 50%; border: 0; background: var(--fg); color: var(--accent-ink); display: grid; place-items: center; cursor: pointer; transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease); }
+.gm-play-btn:hover:not(:disabled) { transform: scale(1.05); }
+.gm-play-btn:disabled { opacity: 0.35; cursor: default; }
+.gm-skip { margin-top: 0.75rem; }
+
+/* Поле ответа */
+.gm-guess { position: relative; }
+.gm-input-wrap { display: flex; align-items: center; gap: 0.5rem; }
+.gm-input { flex: 1; min-width: 0; height: 3rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--fg); font: inherit; font-size: 1rem; }
+.gm-input:focus-visible { outline: 2px solid var(--fg-muted); outline-offset: 1px; }
+.gm-input:disabled { opacity: 0.5; }
+.gm-help { width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--fg-muted); cursor: pointer; font-size: 0.8125rem; flex: none; }
+.gm-help-text { margin-top: 0.5rem; font-size: 0.8125rem; color: var(--fg-muted); line-height: 1.45; }
+.gm-options { position: absolute; z-index: 20; left: 0; right: 2.5rem; margin: 0.25rem 0 0; padding: 0.25rem; list-style: none; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--bg-card); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); max-height: 18rem; overflow-y: auto; }
+.gm-options li { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; cursor: pointer; }
+.gm-options li.active, .gm-options li:hover { background: var(--default-soft); }
+.gm-opt-title { font-size: 0.9375rem; }
+.gm-opt-sub { font-size: 0.75rem; color: var(--fg-faint); }
+
+/* Итог одиночного раунда и показ ответа */
+.gm-result { margin-top: 0.5rem; }
+.gm-result-track { display: flex; gap: 1rem; align-items: center; }
+.gm-result-cover { width: 6rem; height: 6rem; border-radius: 0.625rem; object-fit: cover; flex: none; background: var(--bg-card); }
+.gm-result-title { font-family: 'Unbounded'; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.gm-result-sub { color: var(--fg-muted); font-size: 0.875rem; margin-top: 0.125rem; }
+.gm-result-verdict { margin-top: 0.5rem; font-size: 0.875rem; }
+.gm-result-verdict.won { color: var(--gm-ok); }
+.gm-result-verdict.lost { color: var(--gm-bad); }
+.gm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1.25rem 0 0.75rem; text-align: center; }
+.gm-stats dt { font-size: 0.6875rem; color: var(--fg-faint); }
+.gm-stats dd { margin: 0.125rem 0 0; font-family: 'Unbounded'; font-weight: 700; font-size: 1.25rem; }
+
+/* Соревнование */
+.gm-round-head { margin-bottom: 1rem; }
+.gm-segments { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; gap: 0.25rem; }
+.gm-segments li { flex: 1; height: 0.25rem; border-radius: 999px; background: var(--line); }
+.gm-segments li.done { background: var(--fg-muted); }
+.gm-segments li.now { background: var(--fg); }
+.gm-stage { min-height: 12rem; margin: 1rem 0 1.5rem; max-width: 32rem; }
+.gm-count { font-family: 'Unbounded'; font-weight: 700; font-size: clamp(4rem, 18vw, 7rem); text-align: center; margin: 1rem 0; line-height: 1; }
+.gm-timer { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--fg-faint); margin: 0 0 0.75rem; }
+.gm-verdict { margin: 0.5rem 0 0.75rem; font-size: 0.9375rem; }
+.gm-verdict.ok { color: var(--gm-ok); }
+.gm-verdict.bad { color: var(--gm-bad); }
+.gm-round-table { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.gm-round-table li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.375rem 0.75rem; border-radius: 0.5rem; background: var(--bg-card); }
+.gm-board { max-width: 36rem; }
+.gm-board-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.375rem; }
+.gm-board-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 0.625rem; }
+.gm-board-row.me { border-color: var(--fg-muted); background: var(--default-soft); }
+.gm-board-row.left { opacity: 0.6; }
+.gm-board-row.first { border-color: var(--gold); }
+.gm-board-place { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; width: 1.5rem; color: var(--fg-faint); }
+.gm-board-nick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-board-nick small { color: var(--fg-faint); }
+.gm-board-done { color: var(--gm-ok); font-size: 0.875rem; }
+.gm-board-solved { color: var(--fg-faint); font-size: 0.8125rem; min-width: 1.5rem; text-align: right; }
+.gm-board-points { font-family: 'Unbounded'; font-weight: 700; min-width: 3.5rem; text-align: right; }
+.gm-history { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; font-size: 0.875rem; }
+.gm-history li { display: flex; flex-direction: column; gap: 0.125rem; }
+.gm-history-title { font-weight: 600; }
+
+@media (max-width: 40rem) {
+  .gm-stats { grid-template-columns: repeat(2, 1fr); }
+  .gm-result-cover { width: 4.5rem; height: 4.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-play-btn { transition: none; }
+}

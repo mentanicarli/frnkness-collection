@@ -63,10 +63,11 @@ ok_anon_functions(name) as (
 closed_functions(name) as (
     values ('account_nick_key'), ('account_tech_email'), ('admin_check_period'), ('auth_hook_send_email_noop'),
            ('clean_user_text'), ('client_errors_site_cap'), ('current_app_role'), ('epoch_ms'), ('fresh_now_playing'),
-           ('friends_count'), ('guard_auth_users'), ('playlist_json'), ('playlist_tracks_limit'), ('playlists_limit'),
+           ('friends_count'), ('game_advance'), ('game_close_internal'), ('game_json'), ('game_release_user'),
+           ('game_round_points'), ('game_step_at'), ('game_sweep'), ('games_on_user_blocked'), ('guard_auth_users'), ('playlist_json'), ('playlist_tracks_limit'), ('playlists_limit'),
            ('profile_card'), ('rate_limit_hit'), ('recap_can_view'), ('recap_check_year'), ('recap_compute'),
            ('recovery_code_confirm'), ('recovery_code_consume'), ('recovery_code_set'), ('relation_to'),
-           ('require_active_user'), ('require_own_playlist'), ('require_own_room'), ('require_owner'),
+           ('require_active_user'), ('require_own_game'), ('require_own_playlist'), ('require_own_room'), ('require_owner'),
            ('room_close_internal'), ('room_json'), ('room_visits_on_join'), ('room_visits_on_leave'),
            ('rooms_on_user_blocked'), ('rooms_sweep'), ('scrub_client_text'), ('service_sign_out_user'),
            ('tag_clean_color'), ('tag_clean_name'), ('tag_json'), ('tags_limit'), ('top4_json'), ('user_is_live')

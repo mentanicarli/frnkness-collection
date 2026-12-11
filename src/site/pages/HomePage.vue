@@ -21,6 +21,10 @@
             </svg>
             <span id="flow-mode-label">Поток</span>
           </button>
+          <RouterLink v-if="session.user" :to="{ name: 'game' }" class="chart-btn flow-btn flex items-center gap-2 px-7 transition-all" style="height: 3.125rem;" data-testid="home-game">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+            <span>Угадай трек</span>
+          </RouterLink>
         </div>
       </section>
       <!-- Промо-блок: анонс будущего релиза (если включён и время не вышло), под ним — последний релиз. -->
@@ -48,6 +52,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ANNOUNCE, PROMO_RELEASE_ID, SHOW_NEW_RELEASE_PROMO, releases } from '@/config'
 import { isAnnounceActive } from '@/utils/announceCard'
+import { RouterLink } from 'vue-router'
+import { session } from '../session'
 import { goRelease } from '../router'
 import { player } from '../player/state'
 import { toggleFlowMode } from '../player/engine'

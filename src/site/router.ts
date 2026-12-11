@@ -24,6 +24,9 @@ import TrackPage from './pages/TrackPage.vue'
  *   #/friends                          друзья и заявки
  *   #/feed                             лента: что слушают друзья (только вошедшим)
  *   #/room/<id>                        комната: слушаем вместе
+ *   #/game                             «Угадай трек»: режимы
+ *   #/game/daily  #/game/free          «Угадай трек» в одиночку
+ *   #/game/room/<id>                   «Угадай трек»: соревнование
  *   #/recap/<год>                      итоги года (только когда открыты этому пользователю)
  *   #/recovery-code                    код восстановления: после регистрации (блокирующий)
  *                                      и предложение создать новый после входа по коду
@@ -75,6 +78,9 @@ const routes: RouteRecordRaw[] = [
     { path: '/friends', name: 'friends', component: () => import('./pages/FriendsPage.vue') },
     { path: '/feed', name: 'feed', component: () => import('./pages/FeedPage.vue') },
     { path: '/room/:id', name: 'room', component: () => import('./pages/RoomPage.vue') },
+    { path: '/game', name: 'game', component: () => import('./pages/GamePage.vue') },
+    { path: '/game/:mode(daily|free)', name: 'game-solo', component: () => import('./pages/GameSoloPage.vue') },
+    { path: '/game/room/:id', name: 'game-room', component: () => import('./pages/GameRoomPage.vue') },
     { path: '/recap/:year(\\d{4})', name: 'recap', component: () => import('./recap/RecapPage.vue'), meta: { bare: true } },
     { path: '/recovery-code', name: 'recovery-code', component: () => import('./pages/RecoveryCodePage.vue'), meta: { bare: true } },
     { path: '/change-password', name: 'change-password', component: () => import('./pages/ChangePasswordPage.vue'), meta: { bare: true } },

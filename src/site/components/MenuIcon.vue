@@ -15,11 +15,12 @@
     <template v-else-if="name === 'text'"><path d="M4 6h16M4 10h16M4 14h10M4 18h7" /></template>
     <template v-else-if="name === 'share'"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="M16 6l-4-4-4 4M12 2v13" /></template>
     <path v-else-if="name === 'chevron'" d="M9 18l6-6-6-6" />
+    <template v-else-if="name === 'game'"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></template>
   </svg>
 </template>
 
 <script setup lang="ts">
-export type MenuIconName = 'heart' | 'playlist' | 'friends' | 'feed' | 'plus' | 'enter' | 'settings' | 'flag' | 'shield' | 'logout' | 'star' | 'text' | 'share' | 'chevron'
+export type MenuIconName = 'heart' | 'playlist' | 'friends' | 'feed' | 'plus' | 'enter' | 'settings' | 'flag' | 'shield' | 'logout' | 'star' | 'text' | 'share' | 'chevron' | 'game'
 
 defineProps<{ name: MenuIconName; filled?: boolean }>()
 </script>
